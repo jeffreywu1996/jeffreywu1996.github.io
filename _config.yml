@@ -13,6 +13,7 @@ url:                 https://jeffreywu1996.github.io
 baseurl:             ""
 plugins:             [jekyll-paginate]
 paginate:            5
+exclude:             [AGENTS.md, CLAUDE.md, vendor, node_modules]
 
 # About/contact
 author:
