@@ -1,0 +1,31 @@
+{{ define "main" }}
+{{- /* Every picture in the folder is published, so check them all for GPS coordinates. */}}
+{{- range $img := .Resources.ByType "image" }}
+  {{- if reflect.IsImageResourceWithMeta . }}
+    {{- with .Meta }}{{ if or .Lat .Long }}
+      {{- errorf "%s: picture %q says where it was taken. Remove the location from the photo, then add it again" $.File.Path $img.Name }}
+    {{- end }}{{ end }}
+  {{- end }}
+{{- end }}
+<article>
+  <h1>{{ .Title }}</h1>
+  {{- if eq .Section "posts" }}
+  <p class="meta">
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
+    {{- range .Params.categories }}
+    <a href="{{ "categories/" | relURL }}#{{ . | anchorize }}">{{ . }}</a>
+    {{- end }}
+  </p>
+  {{- if and (intersect .Params.categories site.Params.datedCategories) (.Date.AddDate site.Params.datedAfterYears 0 0 | time.Now.After) }}
+  <p class="old">This post is from {{ .Date.Format "2006" }}, so some details may be out of date.</p>
+  {{- end }}
+  {{- end }}
+  {{ .Content }}
+</article>
+{{- if eq .Section "posts" }}
+<nav class="more" aria-label="More posts">
+  {{- with .PrevInSection }}<a rel="prev" href="{{ .RelPermalink }}"><span>Older</span>{{ .LinkTitle }}</a>{{ end }}
+  {{- with .NextInSection }}<a rel="next" href="{{ .RelPermalink }}"><span>Newer</span>{{ .LinkTitle }}</a>{{ end }}
+</nav>
+{{- end }}
+{{ end }}

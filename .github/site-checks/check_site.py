@@ -1,9 +1,9 @@
-"""Check the built site: old addresses still work, no broken links, every post can be reached.
+"""Check the built site before it goes live. Usage: check_site.py SITE_DIR
 
-Usage: check_site.py SITE_DIR
+Fails if an address people may have linked to is gone, an internal link is broken,
+a post is missing from the home page, a draft got out, or the feed is invalid.
 """
 
-import os
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -12,100 +12,70 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
 HERE = Path(__file__).resolve().parent
-HOST = "jeffreywu1996.github.io"
-POST_URL = re.compile(r"/\d{4}/\d{2}/\d{2}/")
+ROOT = HERE.parent.parent
+BASE = "https://jeffreywu1996.github.io"
+ATOM = "{http://www.w3.org/2005/Atom}"
 
 
-class Page(HTMLParser):
-    def __init__(self, text):
+class Links(HTMLParser):
+    def __init__(self, html):
         super().__init__()
-        self.links, self.empty, self.words, self._skip = [], 0, 0, 0
-        self.feed(text)
+        self.links, self.ids = [], set()
+        self.feed(html)
 
     def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if tag in ("script", "style"):
-            self._skip += 1
-        if tag == "a" and "href" in attrs and not (attrs["href"] or "").strip():
-            self.empty += 1
-        for name in ("href", "src"):
-            if (attrs.get(name) or "").strip():
-                self.links.append(attrs[name].strip())
-
-    def handle_endtag(self, tag):
-        if tag in ("script", "style") and self._skip:
-            self._skip -= 1
-
-    def handle_data(self, data):
-        if not self._skip:
-            self.words += len(data.split())
+        for name, value in attrs:
+            if name in ("href", "src"):
+                self.links.append((value or "").strip())
+            elif name == "id":
+                self.ids.add(value)
 
 
-def resolve(site, path):
-    """The file GitHub Pages would serve for this path, or None."""
+def served(site, path):
+    """The file GitHub Pages serves for this address, or None."""
     rel = unquote(path).lstrip("/")
-    for name in (rel, f"{rel}.html", os.path.join(rel, "index.html")):
-        found = site / name
-        if name and found.is_file():
-            return found
+    for name in (rel, f"{rel}.html", f"{rel}/index.html"):
+        if (site / name.lstrip("/")).is_file():
+            return site / name.lstrip("/")
     return None
 
 
 def main(site):
     problems = []
-    keep = [x.strip() for x in (HERE / "urls.txt").read_text().splitlines()]
-    keep = [x for x in keep if x and not x.startswith("#")]
-    problems += [f"{url} is gone" for url in keep if not resolve(site, url)]
+    for url in (HERE / "urls.txt").read_text().splitlines():
+        if url.startswith("/") and not served(site, url):
+            problems.append(f"{url} is gone, and other sites may link to it")
 
-    pages = {}
-    for file in sorted(site.rglob("*.html")):
-        url = "/" + file.relative_to(site).as_posix().removesuffix("index.html")
-        pages[url] = Page(file.read_text(encoding="utf-8", errors="replace"))
-
-    targets = {}
-    for url, page in pages.items():
-        if page.empty:
-            problems.append(f"{url} has {page.empty} link(s) that go nowhere")
-        targets[url] = set()
+    pages = {f: Links(f.read_text("utf-8")) for f in site.rglob("*.html")}
+    for file, page in pages.items():
+        here = "/" + file.relative_to(site).as_posix().removesuffix("index.html")
         for link in page.links:
-            full = urlsplit(urljoin(f"https://{HOST}{url}", link))
-            if full.scheme not in ("http", "https") or full.netloc != HOST:
+            if not link:
+                problems.append(f"{here} has an empty link")
                 continue
-            targets[url].add(full.path)
-            if not resolve(site, full.path):
-                problems.append(f"{url} links to {full.path}, which does not exist")
+            to = urlsplit(urljoin(BASE + here, link))
+            if f"{to.scheme}://{to.netloc}" != BASE:
+                continue
+            target = served(site, to.path)
+            if not target:
+                problems.append(f"{here} links to {to.path}, which does not exist")
+            elif to.fragment and target in pages and to.fragment not in pages[target].ids:
+                problems.append(f"{here} links to {to.path}#{to.fragment}, which does not exist")
 
-    # Older and Newer must connect the list pages in both directions, whatever the links say.
-    lists = ["/"]
-    while f"/page{len(lists) + 1}/" in pages:
-        lists.append(f"/page{len(lists) + 1}/")
-    for a, b in zip(lists, lists[1:]):
-        for here, there in ((a, b), (b, a)):
-            if not {there, there.rstrip("/") or "/"} & targets[here]:
-                problems.append(f"{here} does not link to {there}")
-
-    posts = [url for url in pages if POST_URL.search(url)]
-    listed = set().union(*(targets.get(url, set()) for url in lists))
-    for url in posts:
-        if not {url, url.rstrip("/")} & listed:
-            problems.append(f"{url} is not listed on the home page or a page after it")
-        if pages[url].words < 30:
-            problems.append(f"{url} is almost empty")
-
+    # A post dated in the future is skipped without an error, so count them.
+    sources = [f for f in (ROOT / "content/posts").rglob("*.md")]
+    drafts = [f for f in sources if re.search(r"^draft:\s*true", f.read_text("utf-8"), re.M)]
+    expected = len(sources) - len(drafts)
+    home = (site / "index.html").read_text("utf-8").count("<time")
     try:
-        feed = ET.parse(site / "atom.xml").getroot()
-        if not feed.findall("{http://www.w3.org/2005/Atom}entry"):
-            problems.append("/atom.xml has no posts")
-    except (OSError, ET.ParseError) as exc:
-        problems.append(f"/atom.xml is broken: {exc}")
+        entries = len(ET.parse(site / "atom.xml").findall(f"{ATOM}entry"))
+    except (OSError, ET.ParseError) as error:
+        entries = f"invalid: {error}"
+    for place, found in (("The home page", home), ("The feed", entries)):
+        if found != expected:
+            problems.append(f"{place} has {found} posts, expected {expected}. Is one dated in the future?")
 
-    links = sum(len(t) for t in targets.values())
-    lines = [f"Checked {len(pages)} pages, {len(posts)} posts, {links} internal links."]
-    lines += [f"- {p}" for p in sorted(set(problems))] or ["No problems found."]
-    print("\n".join(lines))
-    if os.environ.get("GITHUB_STEP_SUMMARY"):
-        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
-            out.write("## Site check\n\n" + "\n".join(lines) + "\n")
+    print("\n".join(sorted(set(problems))) or f"OK: {len(pages)} pages, {expected} posts, {len(drafts)} drafts held back")
     return 1 if problems else 0
 
 

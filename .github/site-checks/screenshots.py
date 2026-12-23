@@ -27,7 +27,7 @@ SHOTS = [
     for page, path in (("1-home", "/"), ("2-post", POST))
     for device in DEVICES
     for scheme in ("light", "dark")
-] + [("3-about", "/about/", "desktop", "light"), ("4-page2", "/page2/", "phone", "dark")]
+] + [("3-about", "/about/", "desktop", "light"), ("4-categories", "/categories/", "phone", "dark")]
 
 
 class Quiet(SimpleHTTPRequestHandler):

@@ -1,0 +1,9 @@
+{{ define "main" }}
+<p class="intro">{{ site.Params.description }}</p>
+{{- range (where site.RegularPages "Section" "posts").GroupByDate "2006" }}
+<section class="year">
+  <h2>{{ .Key }}</h2>
+  {{ partial "post-list.html" .Pages }}
+</section>
+{{- end }}
+{{ end }}

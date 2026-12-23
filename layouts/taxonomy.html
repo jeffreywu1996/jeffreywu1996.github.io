@@ -1,0 +1,9 @@
+{{ define "main" }}
+<h1>{{ .Title }}</h1>
+{{- range $name, $posts := site.Taxonomies.categories }}
+<section class="dated">
+  <h2 id="{{ $name | anchorize }}">{{ $name | title }}</h2>
+  {{ partial "post-list.html" $posts.Pages.ByDate.Reverse }}
+</section>
+{{- end }}
+{{ end }}

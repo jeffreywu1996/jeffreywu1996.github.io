@@ -1,0 +1,55 @@
+baseURL = "https://jeffreywu1996.github.io/"
+title = "Jeffrey Wu"
+locale = "en-US"
+enableRobotsTXT = true
+disableKinds = ["section", "rss"]
+
+[params]
+description = "Notes on programming, my homelab, photography and food."
+author = "Jeffrey Wu"
+email = "jeffreywu1996@gmail.com"
+github = "https://github.com/jeffreywu1996"
+linkedin = "https://www.linkedin.com/in/jeffreywu1996"
+# Posts in these categories get an "older post" note after this many years.
+datedCategories = ["Code", "Guides"]
+datedAfterYears = 3
+
+[menus]
+main = [
+  { name = "Posts", pageRef = "/", weight = 1 },
+  { name = "Categories", pageRef = "/categories", weight = 2 },
+  { name = "About", pageRef = "/about", weight = 3 },
+]
+
+[taxonomies]
+category = "categories"
+
+[permalinks.page]
+# Posts from before 2026 keep their old address through `url:` in the post itself.
+posts = "/posts/:slugorcontentbasename/"
+
+[outputs]
+home = ["html", "atom"]
+
+[outputFormats.atom]
+mediaType = "application/atom+xml"
+baseName = "atom"
+
+[mediaTypes."application/atom+xml"]
+suffixes = ["xml"]
+
+[imaging.meta]
+# Hugo ignores GPS by default. layouts/page.html needs it to catch photos that give away a location.
+fields = ["*GPS*"]
+sources = ["exif", "xmp"]
+
+[markup.goldmark.renderer]
+unsafe = true # some posts contain HTML
+
+[markup.highlight]
+noClasses = false
+
+# Categories share one page (/categories/), so they don't get a page each.
+[[cascade]]
+build = { render = "never" }
+target = { kind = "term" }

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{- $title := cond .IsHome site.Title (printf "%s · %s" .Title site.Title) }}
+  {{- $about := site.Params.description }}
+  {{- if .IsPage }}{{ $about = .Description | default (.Summary | plainify | htmlUnescape | truncate 160) }}{{ end }}
+  <title>{{ $title }}</title>
+  <meta name="description" content="{{ $about }}">
+  <meta property="og:title" content="{{ .Title | default site.Title }}">
+  <meta property="og:description" content="{{ $about }}">
+  <meta property="og:type" content="{{ cond .IsPage "article" "website" }}">
+  <meta property="og:url" content="{{ .Permalink }}">
+  {{- with .Resources.GetMatch "*.{jpg,jpeg,png,webp}" }}
+  <meta property="og:image" content="{{ (.Fit "1200x1200 jpg").Permalink }}">
+  {{- end }}
+  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="alternate" type="application/atom+xml" title="{{ site.Title }}" href="{{ "atom.xml" | relURL }}">
+  <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
+  {{- with resources.Get "css/main.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{- end }}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="name" href="{{ "/" | relURL }}">{{ site.Title }}</a>
+    <nav aria-label="Main">
+      {{- $page := . }}
+      {{- range site.Menus.main }}
+      <a href="{{ .URL }}"{{ if $page.IsMenuCurrent .Menu . }} aria-current="page"{{ end }}>{{ .Name }}</a>
+      {{- end }}
+    </nav>
+  </header>
+  <main id="main">
+    {{- block "main" . }}{{ end }}
+  </main>
+  <footer>
+    <a href="{{ "atom.xml" | relURL }}">Feed</a>
+    <a href="{{ site.Params.github }}">GitHub</a>
+    <a href="{{ site.Params.linkedin }}">LinkedIn</a>
+    <a href="{{ "privacy-policy/" | relURL }}">Privacy</a>
+  </footer>
+</body>
+</html>

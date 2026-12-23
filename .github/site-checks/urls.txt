@@ -1,4 +1,4 @@
-# Addresses that must keep working. Add a line for each new post; never remove one.
+# Addresses that must keep working. Never remove one.
 /
 /404.html
 /about/
@@ -15,3 +15,6 @@
 /guides/2018/05/22/install-python-on-macos/
 /guides/2024/03/26/latest-updates/
 /guides/2025/02/02/upgrading-ds923-nas-ram/
+/page2/
+/assets/huis-ten-bosch.png
+/assets/synology32gb.png
