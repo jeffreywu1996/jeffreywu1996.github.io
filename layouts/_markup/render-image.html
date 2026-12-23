@@ -1,0 +1,16 @@
+{{- /* Pictures stored next to a post are shrunk to web size. Anything else is linked as is. */ -}}
+{{- $img := .Page.Resources.Get .Destination -}}
+{{- $where := printf "%s: picture %q" .Page.File.Path .Destination -}}
+{{- if and (not $img) (not (urls.Parse .Destination).IsAbs) (not (hasPrefix .Destination "/")) -}}
+  {{- errorf "%s is not in the post's folder" $where -}}
+{{- end -}}
+{{- if and $img (not (in (slice "jpeg" "png" "webp" "gif" "svg" "avif") $img.MediaType.SubType)) -}}
+  {{- errorf "%s won't show in every browser. Save it as a JPEG or PNG" $where -}}
+{{- end -}}
+{{- if and $img (in (slice "jpeg" "png" "webp") $img.MediaType.SubType) -}}
+  {{- $small := $img -}}
+  {{- if gt $img.Width 1400 }}{{ $small = $img.Resize "1400x webp q82" }}{{ end -}}
+  <a href="{{ $img.RelPermalink }}"><img src="{{ $small.RelPermalink }}" width="{{ $small.Width }}" height="{{ $small.Height }}" alt="{{ .Text }}" loading="lazy"></a>
+{{- else -}}
+  <img src="{{ with $img }}{{ .RelPermalink }}{{ else }}{{ .Destination | safeURL }}{{ end }}" alt="{{ .Text }}" loading="lazy">
+{{- end -}}

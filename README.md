@@ -1,51 +1,45 @@
-# Jeffrey Wu's Blog
+# jeffreywu1996.github.io
 
-This is my personal blog where I write about random things, from programming stuff, to photography, to food. The blog is built with [Jekyll](http://jekyllrb.com) using the [Lanyon](https://github.com/poole/lanyon) theme.
+My blog: <https://jeffreywu1996.github.io>. Posts are Markdown files, built with [Hugo](https://gohugo.io) and hosted on GitHub Pages.
 
-## Blog Content
+## Write a post
 
-I post about various topics including:
-- Programming guides and tutorials
-- Homelab projects and updates
-- Photography
-- Random thoughts and experiences
+**In the browser or on a phone:** [start a new post](https://github.com/jeffreywu1996/jeffreywu1996.github.io/new/main?filename=content%2Fposts%2Fmy-post.md&value=---%0Atitle%3A%20%22My%20post%22%0Adate%3A%20YYYY-MM-DD%0Acategories%3A%20%5BMisc%5D%0A---%0A%0AWrite%20here.%0A). Change the file name, title and date, write, and commit.
 
-## Recent Posts
-- Upgrading My DS923+ NAS RAM - From 4GB to 32GB
-- Latest Updates (2024)
-- Various guides and tutorials
+**On a computer:**
 
-## Local Development
-
-To run this blog locally:
-
-1. Install Jekyll and dependencies:
-```bash
-gem install jekyll bundler
-bundle install
+```sh
+make new title="My post"   # creates content/posts/my-post/index.md
+make serve                 # preview at http://localhost:1313, updates as you type
 ```
 
-2. Start the Jekyll server:
-```bash
-bundle exec jekyll serve
+Merging to `main` publishes the post within a few minutes, at `/posts/my-post/`. If a check fails, the live site stays as it was.
+
+- **Pictures:** put the file in the post's folder and write `![What it shows](photo.jpg)`. Large ones are shrunk for you. The check stops photos that contain GPS coordinates, but only `make check` catches them before they reach this public repo.
+- **Not ready yet?** Add `draft: true` under the title. Drafts show in `make serve` only, but anyone can read them in this repo.
+- **Categories:** use `Code`, `Guides` or `Misc`, or make up a new one.
+
+## Set up a computer
+
+```sh
+brew install hugo
+git clone --single-branch https://github.com/jeffreywu1996/jeffreywu1996.github.io.git
 ```
 
-3. Visit `http://localhost:4000` in your browser
+`--single-branch` skips the old `master` branch, which makes the download about 9 MB instead of 112 MB.
 
-## Theme Information
+## Change the site
 
-This blog uses the Lanyon theme, which is:
-- Built on top of [Poole](https://github.com/poole/poole)
-- Designed to be a minimal, unassuming theme
-- Mobile-first with a hidden drawer for navigation
+| To change | Edit |
+|---|---|
+| Name, description, links, menu | `hugo.toml` |
+| About page | `content/about.md` |
+| Colours, fonts, spacing | `assets/css/main.css` |
+| Page structure | `layouts/` |
+| Hugo version | `.hugo-version` |
 
-## Contact
-
-You can find me at:
-- Email: {{ site.author.email }}
-- GitHub: [jeffreywu1996](https://github.com/jeffreywu1996)
-- LinkedIn: [jeffreywu1996](https://www.linkedin.com/in/jeffreywu1996)
+`make check` runs the same build and checks as GitHub.
 
 ## License
 
-The content of this blog is licensed under [MIT license](LICENSE.md).
+[MIT](LICENSE.md)

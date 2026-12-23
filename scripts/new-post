@@ -1,0 +1,13 @@
+#!/bin/sh
+# Start a post: scripts/new-post "My title"
+set -eu
+title=${1:-}
+[ -n "$title" ] || { echo 'Usage: make new title="My title"' >&2; exit 1; }
+slug=$(printf '%s' "$title" | tr '[:upper:]' '[:lower:]' | tr -d "'" | tr -cs 'a-z0-9' '-' | sed 's/^-//; s/-$//')
+[ -n "$slug" ] || { echo "The title needs at least one letter or number." >&2; exit 1; }
+post="$(dirname "$0")/../content/posts/$slug/index.md"
+[ ! -e "$post" ] || { echo "$slug already exists." >&2; exit 1; }
+mkdir -p "$(dirname "$post")"
+quoted=$(printf '%s' "$title" | sed 's/\\/\\\\/g; s/"/\\"/g')
+printf -- '---\ntitle: "%s"\ndate: %s\ncategories: [Misc]\n---\n\n' "$quoted" "$(date +%F)" > "$post"
+echo "content/posts/$slug/index.md"
