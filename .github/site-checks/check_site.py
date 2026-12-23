@@ -11,7 +11,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
-ROOT = Path(__file__).resolve().parent.parent
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
 BASE = "https://jeffreywu1996.github.io"
 ATOM = "{http://www.w3.org/2005/Atom}"
 
@@ -41,8 +42,8 @@ def served(site, path):
 
 def main(site):
     problems = []
-    for url in (ROOT / "scripts/old-urls.txt").read_text().split():
-        if not served(site, url):
+    for url in (HERE / "urls.txt").read_text().splitlines():
+        if url.startswith("/") and not served(site, url):
             problems.append(f"{url} is gone, and other sites may link to it")
 
     pages = {f: Links(f.read_text("utf-8")) for f in site.rglob("*.html")}

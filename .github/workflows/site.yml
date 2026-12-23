@@ -15,8 +15,9 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Pinned: Playwright 1.55 does not support ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -32,6 +33,19 @@ jobs:
           sudo tar -xzf "$file" -C /usr/local/bin hugo
       - name: Build and check
         run: make check
+      - name: Take screenshots
+        if: github.event_name == 'pull_request'
+        run: |
+          pip install --quiet playwright==1.55.0
+          python3 -m playwright install --with-deps --only-shell chromium
+          python3 .github/site-checks/screenshots.py public screenshots
+      # Builder posts the files in this artifact to its chat thread.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        with:
+          name: screenshots
+          path: screenshots/*.png
+          retention-days: 30
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:

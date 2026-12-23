@@ -9,4 +9,4 @@ serve: ## Preview at http://localhost:1313, drafts included
 check: ## Build and check the site, like CI does
 	rm -rf public
 	hugo --gc --minify --panicOnWarning
-	python3 scripts/check_site.py public
+	python3 .github/site-checks/check_site.py public
