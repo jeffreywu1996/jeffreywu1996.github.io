@@ -16,7 +16,7 @@ When asked to turn notes into a post:
 - **Sound like Jeffrey.** The 2017 and 2018 posts show how: first person, casual, short paragraphs. Start with what he wanted or what broke, then what he tried and what worked. Keep his own phrases from the notes. No sales talk, emoji, "in conclusion", or lists of bold labels.
 - **Length follows the notes.** A few short paragraphs is a fine post.
 - **Front matter:** a plain title that says what the post is about, one of the categories `Code`, `Guides` or `Misc`, and a one-sentence `description` for link previews.
-- **Leave private things out**, even if the notes have them: names of family and friends, employer, email addresses, home network addresses, host and domain names, private repos, account numbers, money, and when nobody is home. Write "my NAS", not its name. In commands, use made-up values.
+- **Leave private things out**, even if the notes have them: names of family and friends, employer, email addresses, home network addresses, host and domain names, private repos, account numbers, personal finances (the price of something he bought is fine), and when nobody is home. Write "my NAS", not its name. In commands, use made-up values.
 - **Pictures:** only files that are in the notes or the repo. Don't link to a picture that isn't there.
 
 Finish with `make check`.
