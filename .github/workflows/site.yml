@@ -1,0 +1,42 @@
+name: Site
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # The same builder GitHub Pages uses, so this tests what would go live.
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          destination: ./_site
+      - name: Check pages and links
+        run: python3 .github/site-checks/check_site.py _site
+      - name: Take screenshots
+        if: ${{ !cancelled() }}
+        run: |
+          pip install --quiet playwright==1.55.0
+          python3 -m playwright install --with-deps --only-shell chromium
+          python3 .github/site-checks/screenshots.py _site screenshots
+      # Builder posts the files in this artifact to its chat thread.
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: screenshots
+          path: screenshots/*.png
+          if-no-files-found: error
+          retention-days: 30
